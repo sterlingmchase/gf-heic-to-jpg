@@ -10,19 +10,19 @@ Multi-file cards show local image previews and actual conversion, queue, upload 
 
 ## Mixed uploads and photo previews
 
-These 1440 × 900 screenshots show the standard multi-file field on WordPress 7.1.2 with Gravity Forms 3.2.3.1, using test photos.
+These 1600 × 1000 screenshots follow the same four-file batch through the standard multi-file field on WordPress 7.1.2 with Gravity Forms 3.2.3.1.
 
 **Converting on your device.** A slim bar moves while the browser makes the JPEG; it indicates activity, not a percentage. With reduced motion enabled, the bar stays still. If the original HEIC exceeds the multi-file field’s configured size limit, conversion stops before an upload starts. Gravity Forms still validates the resulting JPEG.
 
-![A photo named Color-study.HEIC with a conversion bar beneath the Converting to JPEG label](docs/screenshots/converting.png)
+![Color-study.HEIC converting while three more files wait in the same batch](docs/screenshots/01-batch-converting.png)
 
-**One bad photo doesn’t undo the batch.** `Color-study.HEIC` became `Color-study.jpg`, and `Gradient.jpg` uploaded as selected. Only the unreadable file needs attention. Choose **Replace** to pick another photo, or **Remove** to leave it out.
+**One bad photo doesn’t undo the batch.** Two HEIC photos became JPEGs, and `Gradient.jpg` uploaded unchanged. Only `Incomplete.HEIC` needs attention. Choose **Replace** to pick another photo, or **Remove** to leave it out.
 
-![Gravity Forms showing two uploaded photo thumbnails and Replace and Remove buttons for an unreadable HEIC](docs/screenshots/mixed-upload.png)
+![Three uploaded photos and an unreadable HEIC with Replace and Remove controls](docs/screenshots/02-batch-needs-replacement.png)
 
 **Conversion and upload are separate.** The **✓ Converted to JPEG** label appears beneath the filename only for photos the browser converted. **Uploaded** means Gravity Forms accepted the file; it does not mean the form was submitted. The trash button removes that file without affecting the others.
 
-![Three uploaded JPEG preview cards after the failed HEIC was replaced](docs/screenshots/recovered-upload.png)
+![All four photos uploaded after replacement; only the two converted photos have conversion checkmarks](docs/screenshots/03-batch-recovered.png)
 
 **Saved-entry check:** In a separate test on this installation, we removed `Gradient.jpg`, submitted the form, and read the entry back through Gravity Forms. It contained only `Color-study.jpg` and `Replacement.jpg`.
 
