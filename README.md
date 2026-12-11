@@ -10,7 +10,7 @@ Multi-file cards show local image previews and actual conversion, queue, upload 
 
 ## Mixed uploads and photo previews
 
-These screenshots show the feature branch running on WordPress 7.1.2 with Gravity Forms 3.2.3.1. The photos are generated test images.
+These screenshots show a standard multi-file upload field on WordPress 7.1.2 with Gravity Forms 3.2.3.1. The photos are generated test images.
 
 **One bad photo doesn’t undo the batch.** `Color-study.HEIC` became `Color-study.jpg`, and `Gradient.jpg` uploaded as selected. Only the unreadable file needs attention. Choose **Replace** to pick another photo, or **Remove** to leave it out.
 
