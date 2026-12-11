@@ -1,44 +1,47 @@
-.gf-heic-previews {
+/* Layout only: the form supplies fonts, colours, buttons and focus styles. */
+.gform_wrapper :is(.ginput_preview_list, .gf-heic-previews) { container-type: inline-size; }
+.gform_wrapper .gfield .ginput_container_fileupload .gf-heic-card {
+    box-sizing: border-box;
     display: grid;
-    gap: 0.5rem;
-}
-
-.gf-heic-announcement:empty {
-    display: none;
-}
-
-.gform_wrapper .gf-heic-card {
-    display: flex;
-    flex-wrap: wrap;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'photo name status action' 'photo size status action';
     align-items: center;
-    gap: 0.35rem 0.65rem;
-    margin-block: 0.4rem;
-    padding: 0.55rem;
-    border: 1px solid var(--gf-ctrl-border-color, currentColor);
-    border-radius: var(--gf-ctrl-radius, 0.35rem);
+    justify-content: stretch;
+    gap: .125rem .75rem;
+    margin-block: 0;
+    padding: .5rem;
+    border-block-end: 1px solid var(--gf-ctrl-border-color, currentColor);
+    text-align: start;
     overflow-wrap: anywhere;
 }
-
-.gf-heic-card [hidden] {
-    display: none !important;
+.gf-heic-card .gf-heic-thumbnail { grid-area: photo; inline-size: 2.5rem; block-size: 2.5rem; object-fit: cover; border-radius: var(--gf-ctrl-radius, 0); }
+.gf-heic-card :is(.gfield_fileupload_filename,.gf-heic-name) { grid-area: name; min-inline-size: 0; }
+.gf-heic-card .gfield_fileupload_filesize { grid-area: size; }
+.gf-heic-card .gf-heic-status { grid-area: status; font-size: .875em; }
+.gform_wrapper .gfield .gf-heic-card :is(.gform_delete_file,.gf-heic-action) { grid-area: action; position: static; margin: 0; justify-self: end; }
+.gf-heic-card .gfield_fileupload_progress:not(.gfield_fileupload_progress_complete) { grid-column: 1 / -1; grid-row: 3; }
+.gf-heic-card .gfield_fileupload_progress_complete, .gf-heic-card [hidden] { display: none !important; }
+.gform_wrapper .gfield .ginput_container_fileupload .gf-heic-local { grid-template-areas: 'name replace action' 'status replace action'; grid-template-columns: minmax(0,1fr) auto auto; }
+.gform_wrapper .gfield .gf-heic-local .gf-heic-replace { grid-area: replace; }
+.gf-heic-announcement { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.gform_wrapper .gfield .ginput_container_fileupload .gf-heic-card > .gform_delete_file { position: static !important; inset: auto; transform: none; grid-area: action; }
+.gform_wrapper .gfield .ginput_container_fileupload .gf-heic-card:has(> .gf-heic-receipt) { grid-template-areas: 'photo name status action' 'photo size status action' 'photo receipt status action'; }
+.gf-heic-receipt { grid-area: receipt; justify-self: start; white-space: normal; font-size: .82em; }
+/* The converter can't measure percent complete. Use one indeterminate track, not a fictional percentage. */
+.gf-heic-busy { display: block; }
+:is(.gf-heic-local[data-working="true"] .gf-heic-status, .gf-heic-busy)::after { content: ''; display: block; width: min(12rem, 100%); height: .25rem; margin-block-start: .35rem; border-radius: 1rem; background: linear-gradient(currentColor,currentColor) left center / 35% 100% no-repeat, color-mix(in srgb,currentColor 18%, transparent); }
+/* Keep GF's upload mechanics and status, without flashing a second meter. */
+.gform_wrapper .gfield .gf-heic-card > .gfield_fileupload_progress { display: none !important; }
+.gf-heic-checked::before { content: ''; display: inline-block; width: .42em; height: .76em; border: solid currentColor; border-width: 0 .14em .14em 0; transform: rotate(45deg); margin-inline: .12em .55em; }
+@media (prefers-reduced-motion: no-preference) {
+    .gf-heic-checked::before { animation: gf-heic-confirm .24s ease-out both; }
+    @keyframes gf-heic-confirm { from { opacity: 0; transform: rotate(45deg) scale(.55); } to { opacity: 1; transform: rotate(45deg) scale(1); } }
+    :is(.gf-heic-local[data-working="true"] .gf-heic-status, .gf-heic-busy)::after { animation: gf-heic-sweep 1.1s ease-in-out infinite alternate; }
+    @keyframes gf-heic-sweep { to { background-position: right center, center; } }
 }
-
-.gf-heic-thumbnail {
-    width: 3rem;
-    height: 3rem;
-    object-fit: cover;
-    border-radius: inherit;
-}
-
-.gf-heic-name,
-.gf-heic-status {
-    min-width: 0;
-}
-
-.gf-heic-status {
-    font-size: 0.875em;
-}
-
-.gf-heic-action {
-    font: inherit;
+@container (max-width: 27rem) {
+    .gform_wrapper .gfield .ginput_container_fileupload .gf-heic-card:has(> .gf-heic-receipt) { grid-template-areas: 'photo name action' 'photo size action' 'photo receipt action' 'photo status action' !important; }
+    .gform_wrapper .gfield .ginput_container_fileupload .gf-heic-card:not(.gf-heic-local) { grid-template-columns: auto minmax(0,1fr) auto; grid-template-areas: 'photo name action' 'photo size action' 'photo status action'; }
+    .gf-heic-card .gfield_fileupload_progress:not(.gfield_fileupload_progress_complete) { grid-row: 4; }
+    .gform_wrapper .gfield .ginput_container_fileupload .gf-heic-local { grid-template-columns: auto auto 1fr; grid-template-areas: 'name name name' 'status status status' 'replace action .'; gap: .35rem .5rem; }
 }
