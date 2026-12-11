@@ -1,37 +1,44 @@
-.gf-heic-notification {
-    margin-top: 10px;
-    padding: 10px 15px;
-    background-color: #d4edda !important; /* Success color */
-    color: #155724 !important;
-    font-size: 14px !important;
-    border: 1px solid #c3e6cb !important;
-    border-radius: 4px !important;
-    display: flex !important;
-    align-items: center !important;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15) !important;
-    transition: opacity 0.4s ease-in-out !important;
-    opacity: 0 !important;
+.gf-heic-previews {
+    display: grid;
+    gap: 0.5rem;
 }
 
-.gf-heic-notification.show {
-    opacity: 1 !important;
+.gf-heic-announcement:empty {
+    display: none;
 }
 
-.gf-heic-notification.error {
-    background-color: #f8d7da !important; /* Error color */
-    color: #721c24 !important;
-    border: 1px solid #f5c6cb !important;
+.gform_wrapper .gf-heic-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.65rem;
+    margin-block: 0.4rem;
+    padding: 0.55rem;
+    border: 1px solid var(--gf-ctrl-border-color, currentColor);
+    border-radius: var(--gf-ctrl-radius, 0.35rem);
+    overflow-wrap: anywhere;
 }
 
-.gf-heic-notification .icon {
-    font-size: 18px !important;
-    margin-right: 10px !important;
+.gf-heic-card [hidden] {
+    display: none !important;
 }
 
-.success-icon {
-    color: #28a745 !important;
+.gf-heic-thumbnail {
+    width: 3rem;
+    height: 3rem;
+    object-fit: cover;
+    border-radius: inherit;
 }
 
-.error-icon {
-    color: #dc3545 !important;
+.gf-heic-name,
+.gf-heic-status {
+    min-width: 0;
+}
+
+.gf-heic-status {
+    font-size: 0.875em;
+}
+
+.gf-heic-action {
+    font: inherit;
 }
