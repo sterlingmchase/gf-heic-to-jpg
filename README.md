@@ -1,54 +1,15 @@
-=== GF Addon - HEIC to JPG ===
-Contributors: sterlingmchase
-Donate link: https://frontierwp.com/donate
-Tags: gravity forms, HEIC, JPG, image conversion
-Requires at least: 5.0
-Tested up to: 6.0
-Requires PHP: 7.0
-Stable tag: 1.0.1
-License: GPLv2 or later
-License URI: https://www.gnu.org/licenses/gpl-2.0.html
+# Gravity Forms HEIC to JPG Converter
 
-Convert HEIC files uploaded via Gravity Forms to JPG format.
+Converts HEIC/HEIF photos in the browser before submission through a **standard single-file Gravity Forms upload field**. The field must allow `jpg` as an output extension. The plugin does not change WordPress upload permissions or disable server-side file checks.
 
-== Description ==
+Activate the plugin alongside Gravity Forms. Use a browser with File and DataTransfer support. The decoder is loaded from jsDelivr; restrictive content security policies or unsupported HEIC encodings may prevent conversion. If a conversion fails, select a JPEG instead.
 
-This plugin converts HEIC files uploaded via Gravity Forms to JPG format using the heic2any library. It ensures compatibility with browsers and other platforms that do not support HEIC images.
+**Multi-file drag-and-drop fields are not supported**: their files enter a separate upload queue. Export the photo to JPEG before adding it to that queue. See issue #2.
 
-== Installation ==
+## Changes in 1.0.3
 
-1. Upload the plugin files to the `/wp-content/plugins/` directory, or install the plugin through the WordPress plugins screen directly.
-2. Activate the plugin through the 'Plugins' screen in WordPress.
-3. There are no additional settings required. The plugin will automatically convert HEIC files uploaded through Gravity Forms to JPG.
+- Recognize uppercase `.HEIC` and `.HEIF` and photos whose browser MIME type is empty.
+- Handle initially rendered and dynamically replaced fields without duplicate event listeners.
+- Only enqueue the pinned decoder on forms with a supported upload field. Remove global MIME overrides. Other uploads keep their normal validation.
 
-== Frequently Asked Questions ==
-
-= How does this plugin work? =
-
-This plugin uses the heic2any JavaScript library to convert HEIC files to JPG format before they are uploaded via Gravity Forms.
-
-= Do I need to configure anything? =
-
-No configuration is required. The plugin works automatically with Gravity Forms file upload fields.
-
-= What if the conversion fails? =
-
-If the conversion fails, an error message will be displayed, and the original HEIC file will not be uploaded.
-
-== Screenshots ==
-
-   <img width="704" alt="Screenshot 2024-05-29 at 8 56 06 PM" src="https://github.com/sterlingmchase/gf-heic-to-jpg/assets/6596628/76ccf14f-0424-4994-8a57-bee54c14331e">
-
-== Changelog ==
-
-= 1.0.0 =
-* Initial release of the Gravity Forms HEIC to JPG Converter plugin.
-
-== Upgrade Notice ==
-
-= 1.0.0 =
-* First stable release.
-
-== License ==
-
-This plugin is licensed under the GPLv2 or later. For more information, see https://www.gnu.org/licenses/gpl-2.0.html.
+License: GPLv2 or later.

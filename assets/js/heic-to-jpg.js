@@ -1,74 +1,65 @@
-var gfHeicToJpg = (function () {
-    return {
-        init: function () {
-            console.log('gfHeicToJpg initialized');
-            jQuery(document).on('gform_post_render', function (event, formId) {
-                // Remove any existing event listeners to prevent duplicate handling - messages were firing twice
-                jQuery('input[type="file"]').off('change').on('change', function (event) {
-                    console.log('File input changed');
-                    gfHeicToJpg.convertFile(event.target);
-                });
-            });
-        },
+(() => {
+    'use strict';
+    const selector = '.gform_wrapper .ginput_container_fileupload input[type="file"]:not([multiple])';
+    const suffix = /\.hei[cf]$/i;
+    const notices = new WeakMap();
 
-        convertFile: function (input) {
-            const file = input.files[0];
-
-            // Check file type or extension
-            const isHeic = (file.type === 'image/heic' || file.type === 'image/heif');
-            const isHeicExtension = file.name.toLowerCase().endsWith('.heic') || file.name.toLowerCase().endsWith('.heif');
-
-            if (file && (isHeic || isHeicExtension)) {
-                console.log('HEIC file detected:', file.name);
-                gfHeicToJpg.showNotification(input, 'Converting iPhone HEIC file to work on websites.', 'success');
-                const submitButton = document.querySelector('input[type="submit"]'); // Finds the first submit button in the document
-                if (submitButton) {
-                    submitButton.disabled = true; // Disables the submit button
-                }
-                heic2any({
-                    blob: file,
-                    toType: 'image/jpeg',
-                    quality: 0.8,
-                }).then(function (resultBlob) {
-                    // Replace .heic or .heif (case-insensitive) with .jpg
-                    const newFileName = file.name.replace(/\.heic$/i, '.jpg').replace(/\.heif$/i, '.jpg');
-                    const newFile = new File([resultBlob], newFileName, {type: 'image/jpeg'});
-                    const dataTransfer = new DataTransfer();
-                    dataTransfer.items.add(newFile);
-                    input.files = dataTransfer.files;
-                    console.log('File replaced with JPG version:', newFile.name);
-                    gfHeicToJpg.showNotification(input, 'HEIC file converted to JPG successfully!', 'success');
-                    console.log('HEIC to JPG conversion successful');
-                }).catch(function (error) {
-                    console.error('HEIC to JPG conversion failed:', error);
-                    alert('Conversion Failed');
-                    gfHeicToJpg.showNotification(input, 'HEIC to JPG conversion failed. Please try again.', 'error');
-                }).finally(function () {
-                    if (submitButton) {
-                        submitButton.disabled = false;
-                    }
-                });
-            } else {
-                console.log('No HEIC file detected or file type is not HEIC:', file);
-            }
-        },
-
-        showNotification: function (input, message, type) {
-            const notification = jQuery('<div class="gf-heic-notification ' + type + '">' +
-                (type === 'success' ? '<span class="icon success-icon">&#10003;</span> ' : '<span class="icon error-icon">&#10060;</span>') +
-                message + '</div>');
-            notification.insertAfter(jQuery(input));
-            notification.addClass('show');
-            setTimeout(function () {
-                notification.fadeOut(400, function () {
-                    jQuery(this).remove();
-                });
-            }, 5000); // Hide after 5 seconds
+    function notify(input, text) {
+        let notice = notices.get(input);
+        if (!notice) {
+            notice = document.createElement('span');
+            notice.setAttribute('role', 'status');
+            input.after(notice);
+            notices.set(input, notice);
         }
-    };
-})();
+        notice.textContent = text;
+    }
 
-jQuery(document).ready(function () {
-    console.log('Document ready, initializing gfHeicToJpg');
-    gfHeicToJpg.init();
-});
+    const pending = new WeakMap();
+    document.addEventListener('submit', event => {
+        for (const input of event.target.querySelectorAll(selector)) {
+            if (pending.has(input) && pending.get(input) === input.files[0]) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                notify(input, 'Conversion in progress. Submit again when the photo is ready.');
+                return;
+            }
+        }
+    }, true);
+
+    // Delegation covers initial rendering and AJAX replacements without binding twice.
+    document.addEventListener('change', async event => {
+        const input = event.target;
+        if (!input.matches?.(selector) || input.closest('.gform_fileupload_multifile')) return;
+        const file = input.files[0];
+        if (!file || !(suffix.test(file.name) || /^image\/hei[cf]$/i.test(file.type))) {
+            if (notices.has(input)) notify(input, '');
+            return;
+        }
+        event.stopImmediatePropagation();
+        pending.set(input, file);
+        input.setCustomValidity('Please wait while the photo is converted.');
+        notify(input, 'Converting photo to JPEG…');
+        try {
+            const blob = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: 0.8 });
+            if (input.files[0] !== file) return;
+            const transfer = new DataTransfer();
+            transfer.items.add(new File([blob], file.name.replace(suffix, '') + '.jpg', {type: 'image/jpeg'}));
+            input.files = transfer.files;
+            input.setCustomValidity('');
+            input.dispatchEvent(new Event('change', {bubbles: true}));
+            notify(input, 'Photo converted to JPEG.');
+        } catch (error) {
+            if (input.files[0] !== file) return;
+            input.value = '';
+            input.setCustomValidity('');
+            input.dispatchEvent(new Event('change', {bubbles: true}));
+            notify(input, 'Could not convert this photo. Select a JPEG instead.');
+        }
+    }, true);
+
+    // Clear our pending validity when the visitor replaces or clears a selection.
+    document.addEventListener('input', event => {
+        if (notices.has(event.target)) event.target.setCustomValidity('');
+    }, true);
+})();
