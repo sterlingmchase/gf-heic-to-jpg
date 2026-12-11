@@ -6,18 +6,23 @@ const assert = require('node:assert/strict');
   try {
     const page = await browser.newPage();
     await page.setContent('<div class="gform_wrapper"><form id="a"><div class="ginput_container_fileupload"><input type="file"><input type="file"></div></form><form id="b"><button>Send</button></form></div>');
+    // Each conversion loads the decoder into a fresh iframe. Delay completion
+    // there, rather than stubbing an unused decoder on the parent window.
+    await page.route('**/heic2any@0.0.4/dist/heic2any.min.js', route => route.fulfill({
+      contentType:'application/javascript', body:`window.heic2any = async ({blob}) => { const key = await blob.text(); return new Promise(resolve => {parent.jobs[key] = () => resolve(new Blob(['fixture'], {type:'image/jpeg'}));}); };`
+    }));
     await page.evaluate(() => {
       window.jobs = {};
-      window.heic2any = ({blob}) => new Promise(resolve => { jobs[blob.name] = () => resolve(new Blob(['fixture'], {type:'image/jpeg'})); });
       window.changes = 0;
       document.querySelector('input').addEventListener('change', () => window.changes++);
     });
     await page.addScriptTag({path:require.resolve('../assets/js/heic-to-jpg.js')});
     const [first, second] = await page.locator('input').all();
-    const pick = name => ({name,mimeType:'',buffer:Buffer.from('fixture')});
+    const pick = name => ({name,mimeType:'',buffer:Buffer.from(name)});
     const canSubmit = id => page.locator('#'+id).evaluate(form => form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
     await first.setInputFiles(pick('old.HEIC'));
     await second.setInputFiles(pick('second.HEIC'));
+    await page.waitForFunction(() => jobs['old.HEIC'] && jobs['second.HEIC']);
     assert.equal(await canSubmit('a'),false); assert.equal(await canSubmit('b'),true);
     await first.setInputFiles(pick('new.jpg'));
     await page.evaluate(() => jobs['old.HEIC']());
