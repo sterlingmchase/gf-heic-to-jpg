@@ -1,15 +1,31 @@
 # Gravity Forms HEIC to JPG Converter
 
-Converts HEIC/HEIF photos in the browser before submission through a **standard single-file Gravity Forms upload field**. The field must allow `jpg` as an output extension. The plugin does not change WordPress upload permissions or disable server-side file checks.
+Convert HEIC and HEIF photos to JPEG in the browser before uploading through Gravity Forms. Standard single-file fields still work. A standard **multi-file** field accepts mixed batches through its own **Select files** button or drop zone. HEIC/HEIF photos become `.jpg` files. Existing JPEGs and other files you allow pass through unchanged.
 
-Activate the plugin alongside Gravity Forms. Use a browser with File and DataTransfer support. The decoder is loaded from jsDelivr; restrictive content security policies or unsupported HEIC encodings may prevent conversion. If a conversion fails, select a JPEG instead.
+## Setup
 
-**Multi-file drag-and-drop fields are not supported**: their files enter a separate upload queue. Export the photo to JPEG before adding it to that queue. See issue #2.
+Activate the plugin alongside Gravity Forms. If you restrict extensions, include `jpg` for converted photos and include `jpeg` if you also accept existing files with that extension. You do **not** need to allow `heic` or `heif` on the server. The plugin widens the browser's picker hint where appropriate, but does not modify the uploader's extension, size or count filters, upload URL, permissions, or entry data. The final file (after conversion, if any) is subject to the usual Gravity Forms and WordPress validation.
 
-## Changes in 1.0.3
+Multi-file cards show local image previews and actual conversion, queue, upload and failure states. Use **Cancel** during preparation or upload, **Remove** after upload, and **Replace** on a failed card to open the same native picker. A failed conversion doesn't stop the rest of the batch. Gravity Forms still decides which uploads are accepted and which files are included in the entry.
 
-- Recognize uppercase `.HEIC` and `.HEIF` and photos whose browser MIME type is empty.
-- Handle initially rendered and dynamically replaced fields without duplicate event listeners.
-- Only enqueue the pinned decoder on forms with a supported upload field. Remove global MIME overrides. Other uploads keep their normal validation.
+## Limitations
+
+- Multi-file support targets the standard Gravity Forms HTML5/Plupload uploader. Third-party upload replacements, folder drops in mixed batches and legacy upload runtimes are not covered.
+- The pinned `heic2any` decoder is loaded from jsDelivr. Browser or content security policy restrictions and unsupported encodings may cause conversion to fail. Try an exported JPEG in that case. Multi-image containers use the first decoded image and conversion does not preserve original metadata.
+- Thumbnails use local files from the current selection. After validation redisplay, page navigation or reload, existing uploads may revert to Gravity Forms' own file list without thumbnails.
+- Gravity Forms' [Plupload settings](https://docs.gravityforms.com/gform_plupload_settings/), [upload status markup](https://docs.gravityforms.com/gform_file_upload_status_markup/) and [uploaded preview markup](https://docs.gravityforms.com/gform_file_upload_markup/) hooks are the integration points. The uploader lookup, controls and row structure also depend on its frontend implementation.
+
+## Browser checks
+
+Run from the repository root with Chromium, `playwright-core`, `heic2any@0.0.4`, a real HEIC fixture, and WordPress' bundled `moxie.js` and `plupload.js`.
+
+```sh
+NODE_PATH="$HOME/.cache/gf-heic-check/node_modules" \
+CHROME=/usr/bin/chromium \
+GF_PLUPLOAD_DIR="$HOME/Studio/mylocalsite/wp-includes/js/plupload" \
+node tests/browser.cjs "$HOME/.cache/gf-heic-check/photo.HEIC"
+```
+
+The harness runs the real decoder and Plupload in Chromium against a simulated Gravity Forms frontend and upload endpoint. It does not run WordPress or the licensed Gravity Forms plugin. Before releasing, verify on staging with your installed Gravity Forms version and active theme. Browse and drop a mixed batch with a corrupt HEIC, replace it, verify native size/type/count rejections, and delete an uploaded file with the keyboard. Submit and check that the saved entry contains only the retained JPEGs. Repeat with single-file fields and any AJAX or multi-page forms you use.
 
 License: GPLv2 or later.
