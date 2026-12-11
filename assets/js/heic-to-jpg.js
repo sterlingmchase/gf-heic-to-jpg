@@ -4,6 +4,7 @@
     const suffix = /\.hei[cf]$/i;
     const decoderUrl = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
     const notices = new WeakMap();
+    const convertedPhotos = new WeakSet();
 
     const isHeic = file => suffix.test(file.name) || /^image\/hei[cf]$/i.test(file.type);
 
@@ -49,7 +50,7 @@
         return new File([jpeg], (stem || 'photo') + '.jpg', {type: 'image/jpeg'});
     }
 
-    function notify(input, text) {
+    function notify(input, text, phase = '') {
         let notice = notices.get(input);
         if (!notice) {
             notice = document.createElement('span');
@@ -58,13 +59,14 @@
             notices.set(input, notice);
         }
         notice.textContent = text;
+        notice.className = phase === 'done' ? 'gf-heic-checked' : phase === 'busy' ? 'gf-heic-busy' : '';
     }
 
     const pending = new WeakMap();
     function preparing(form) {
         for (const input of form.querySelectorAll(selector)) {
             if (pending.has(input) && pending.get(input) === input.files[0]) {
-                notify(input, 'Conversion in progress. Submit again when the photo is ready.');
+                notify(input, 'Conversion in progress. Submit again when the photo is ready.', 'busy');
                 return true;
             }
         }
@@ -103,7 +105,7 @@
         event.stopImmediatePropagation();
         pending.set(input, file);
         input.setCustomValidity('Please wait while the photo is converted.');
-        notify(input, 'Converting photo to JPEG…');
+        notify(input, 'Converting photo to JPEG…', 'busy');
         try {
             const jpeg = await convert(file);
             if (!input.isConnected || input.files[0] !== file) return;
@@ -112,7 +114,7 @@
             input.files = transfer.files;
             input.setCustomValidity('');
             input.dispatchEvent(new Event('change', {bubbles: true}));
-            notify(input, 'Photo converted to JPEG.');
+            notify(input, 'Photo converted to JPEG.', 'done');
         } catch (error) {
             if (!input.isConnected || input.files[0] !== file) return;
             input.value = '';
@@ -223,6 +225,7 @@
 
     function setStatus(card, message) {
         const status = card.querySelector('.gf-heic-status');
+        card.dataset.working = String(/^(Converting|Uploading|Processing)/.test(message));
         if (status && status.textContent !== message) status.textContent = message;
     }
 
@@ -243,6 +246,12 @@
         const card = document.getElementById(file.id);
         if (!card || !state.list.contains(card) || state.failures.has(file)) return;
         card.classList.add('gf-heic-card');
+        if (convertedPhotos.has(source)) convertedPhotos.add(file);
+        if (convertedPhotos.has(file)) {
+            if (!card.querySelector('.gf-heic-receipt')) {
+                card.append(make('small', 'gf-heic-checked gf-heic-receipt', 'Converted to JPEG'));
+            }
+        }
         let status = card.querySelector('.gf-heic-status');
         if (!status) {
             status = make('span', 'gf-heic-status');
@@ -408,12 +417,20 @@
                         prepared.push({file, card});
                         continue;
                     }
+                    const limit = window.plupload?.parseSize?.(state.up.settings.filters?.max_file_size || '0');
+                    if (limit > 0 && file.size > limit) {
+                        fail(state, file, 'Original photo is too large. Not converted or uploaded. Choose a smaller photo.');
+                        clearCard(card);
+                        continue;
+                    }
                     setStatus(card, 'Converting to JPEG…');
                     try {
                         const jpeg = await Promise.race([convert(file), canceled]);
                         if (jpeg && card.isConnected) {
                             addThumbnail(card, jpeg);
-                            setStatus(card, 'Ready to queue');
+                            convertedPhotos.add(jpeg);
+                            setStatus(card, 'Converted to JPEG');
+                            card.querySelector('.gf-heic-status').classList.add('gf-heic-checked');
                             prepared.push({file: jpeg, card});
                         }
                     } catch {
@@ -481,6 +498,15 @@
             });
         }
     }
+    // Plupload's transparent native picker must follow its button when the viewport resizes.
+    let resizeFrame;
+    window.addEventListener('resize', () => {
+        cancelAnimationFrame(resizeFrame);
+        resizeFrame = requestAnimationFrame(() => document.querySelectorAll(multiSelector).forEach(field => {
+            const up = uploaderFor(field);
+            if (configured(up)) up.refresh?.();
+        }));
+    });
     registerHooks();
     document.addEventListener('gform/theme/scripts_loaded', registerHooks);
     document.addEventListener('gform/post_render', refreshFields);

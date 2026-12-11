@@ -10,17 +10,21 @@ Multi-file cards show local image previews and actual conversion, queue, upload 
 
 ## Mixed uploads and photo previews
 
-These screenshots show a standard multi-file upload field on WordPress 7.1.2 with Gravity Forms 3.2.3.1. The photos are generated test images.
+These 1440 × 900 screenshots show the standard multi-file field on WordPress 7.1.2 with Gravity Forms 3.2.3.1, using test photos.
+
+**Converting on your device.** A slim bar moves while the browser makes the JPEG; it indicates activity, not a percentage. With reduced motion enabled, the bar stays still. If the original HEIC exceeds the multi-file field’s configured size limit, conversion stops before an upload starts. Gravity Forms still validates the resulting JPEG.
+
+![A photo named Color-study.HEIC with a conversion bar beneath the Converting to JPEG label](docs/screenshots/converting.png)
 
 **One bad photo doesn’t undo the batch.** `Color-study.HEIC` became `Color-study.jpg`, and `Gradient.jpg` uploaded as selected. Only the unreadable file needs attention. Choose **Replace** to pick another photo, or **Remove** to leave it out.
 
 ![Gravity Forms showing two uploaded photo thumbnails and Replace and Remove buttons for an unreadable HEIC](docs/screenshots/mixed-upload.png)
 
-**Check the thumbnails before submitting.** After replacement, each successful file has an **Uploaded** status and a delete button. Uploaded files are not a saved entry until the visitor submits the form.
+**Conversion and upload are separate.** The **✓ Converted to JPEG** label appears beneath the filename only for photos the browser converted. **Uploaded** means Gravity Forms accepted the file; it does not mean the form was submitted. The trash button removes that file without affecting the others.
 
 ![Three uploaded JPEG preview cards after the failed HEIC was replaced](docs/screenshots/recovered-upload.png)
 
-**Saved-entry check:** On this local installation, we removed `Gradient.jpg` after taking the second screenshot, submitted the form, and read the entry back through Gravity Forms. It contained only `Color-study.jpg` and `Replacement.jpg`.
+**Saved-entry check:** In a separate test on this installation, we removed `Gradient.jpg`, submitted the form, and read the entry back through Gravity Forms. It contained only `Color-study.jpg` and `Replacement.jpg`.
 
 ## Limitations
 
