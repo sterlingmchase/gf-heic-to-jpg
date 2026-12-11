@@ -8,6 +8,20 @@ Activate the plugin alongside Gravity Forms. If you restrict extensions, include
 
 Multi-file cards show local image previews and actual conversion, queue, upload and failure states. Use **Cancel** during preparation or upload, **Remove** after upload, and **Replace** on a failed card to open the same native picker. A failed conversion doesn't stop the rest of the batch. Gravity Forms still decides which uploads are accepted and which files are included in the entry.
 
+## Mixed uploads and photo previews
+
+These screenshots show the feature branch running on WordPress 7.1.2 with Gravity Forms 3.2.3.1. The photos are generated test images.
+
+**One bad photo doesn’t undo the batch.** `Color-study.HEIC` became `Color-study.jpg`, and `Gradient.jpg` uploaded as selected. Only the unreadable file needs attention. Choose **Replace** to pick another photo, or **Remove** to leave it out.
+
+![Gravity Forms showing two uploaded photo thumbnails and Replace and Remove buttons for an unreadable HEIC](docs/screenshots/mixed-upload.png)
+
+**Check the thumbnails before submitting.** After replacement, each successful file has an **Uploaded** status and a delete button. Uploaded files are not a saved entry until the visitor submits the form.
+
+![Three uploaded JPEG preview cards after the failed HEIC was replaced](docs/screenshots/recovered-upload.png)
+
+**Saved-entry check:** On this local installation, we removed `Gradient.jpg` after taking the second screenshot, submitted the form, and read the entry back through Gravity Forms. It contained only `Color-study.jpg` and `Replacement.jpg`.
+
 ## Limitations
 
 - Multi-file support targets the standard Gravity Forms HTML5/Plupload uploader. Third-party upload replacements, folder drops in mixed batches and legacy upload runtimes are not covered.
